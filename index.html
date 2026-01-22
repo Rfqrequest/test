@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Redirecting...</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .container {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="loader"></div>
+        <div>Loading resource...</div>
+    </div>
+
+    <script>
+        (function() {
+            // Default folder
+            var redirectFolder = 'english';
+            
+            // Get current query string
+            var queryString = window.location.search;
+
+            // Function to perform redirect
+            function doRedirect(folder) {
+                var targetUrl = folder + '/index.php' + queryString;
+                window.location.replace(targetUrl);
+            }
+
+            // Country to folder mapping
+            // Note: Order matters for duplicates, but object keys are unique. 
+            // Since the PHP switch evaluated top-to-bottom, we'll implement a lookup where
+            // we check specific lists in priority order or just use a single map.
+            // Since keys must be unique in a JS object, duplicates like DJ/KM (Djibouti/Comoros) 
+            // which appeared in both French and Arabic in PHP will be assigned to the one 
+            // that appeared FIRST in the PHP switch (French).
+            
+            var countryMap = {
+                // ITALIAN
+                'IT': 'italian', 'SM': 'italian', 'VA': 'italian',
+
+                // GERMAN
+                'DE': 'germany', 'AT': 'germany', 'CH': 'germany', 'LI': 'germany', 'NA': 'germany',
+
+                // FRENCH
+                'FR': 'french', 'BE': 'french', 'LU': 'french', 'MC': 'french',
+                'CD': 'french', 'MG': 'french', 'CM': 'french', 'CI': 'french', 'NE': 'french',
+                'BF': 'french', 'ML': 'french', 'SN': 'french', 'TD': 'french', 'GN': 'french',
+                'RW': 'french', 'BI': 'french', 'BJ': 'french', 'HT': 'french', 'TG': 'french',
+                'CF': 'french', 'CG': 'french', 'GA': 'french', 'DJ': 'french', 'KM': 'french',
+                'SC': 'french', 'VU': 'french', 'GP': 'french', 'MQ': 'french', 'GF': 'french',
+                'RE': 'french', 'NC': 'french', 'PF': 'french', 'PM': 'french', 'WF': 'french',
+                'YT': 'french', 'BL': 'french', 'MF': 'french',
+
+                // SPANISH
+                'ES': 'spanish', 'MX': 'spanish', 'AR': 'spanish', 'CO': 'spanish', 'PE': 'spanish',
+                'VE': 'spanish', 'CL': 'spanish', 'EC': 'spanish', 'GT': 'spanish', 'CU': 'spanish',
+                'BO': 'spanish', 'DO': 'spanish', 'HN': 'spanish', 'PY': 'spanish', 'SV': 'spanish',
+                'NI': 'spanish', 'CR': 'spanish', 'PA': 'spanish', 'UY': 'spanish', 'PR': 'spanish',
+                'AD': 'spanish', 'BZ': 'spanish', 'EH': 'spanish', 'GI': 'spanish',
+
+                // NORWAY
+                'NO': 'norway', 'SJ': 'norway',
+
+                // SWEDEN
+                'SE': 'sweden',
+
+                // DENMARK
+                'DK': 'denmark', 'FO': 'denmark', 'GL': 'denmark',
+
+                // INDIA
+                'IN': 'india',
+
+                // THAILAND
+                'TH': 'thailand',
+
+                // MALAYSIA
+                'MY': 'malaysia', 'BN': 'malaysia',
+
+                // INDONESIA
+                'ID': 'indonesia',
+
+                // VIETNAM
+                'VN': 'vietnam',
+
+                // NETHERLAND
+                'NL': 'netherland', 'AW': 'netherland', 'CW': 'netherland', 'SX': 'netherland', 'BQ': 'netherland',
+
+                // POLAND
+                'PL': 'poland',
+
+                // ARABIC
+                // Note: DJ and KM are already mapped to 'french' above, so they are omitted here to preserve PHP logic precedence
+                'SA': 'saudi-arabia', 'AE': 'saudi-arabia', 'EG': 'saudi-arabia', 'OM': 'saudi-arabia',
+                'KW': 'saudi-arabia', 'QA': 'saudi-arabia', 'BH': 'saudi-arabia', 'JO': 'saudi-arabia',
+                'LB': 'saudi-arabia', 'IQ': 'saudi-arabia', 'YE': 'saudi-arabia', 'SY': 'saudi-arabia',
+                'PS': 'saudi-arabia', 'LY': 'saudi-arabia', 'SD': 'saudi-arabia', 'MA': 'saudi-arabia',
+                'TN': 'saudi-arabia', 'DZ': 'saudi-arabia', 'MR': 'saudi-arabia', 'SO': 'saudi-arabia',
+
+                // CHINESE
+                'CN': 'chinese', 'HK': 'chinese', 'MO': 'chinese', 'TW': 'chinese', 'SG': 'chinese',
+
+                // PORTUGUESE
+                'PT': 'portugal', 'BR': 'portugal', 'AO': 'portugal', 'MZ': 'portugal', 'CV': 'portugal',
+                'GW': 'portugal', 'ST': 'portugal', 'TL': 'portugal', 'GQ': 'portugal',
+
+                // ENGLISH (Explicit)
+                'US': 'english', 'GB': 'english', 'CA': 'english', 'AU': 'english', 'NZ': 'english',
+                'IE': 'english', 'ZA': 'english', 'JM': 'english', 'TT': 'english', 'BB': 'english',
+                'BS': 'english', 'GY': 'english'
+            };
+
+            // Call IP Geolocation API
+            // Using ipapi.co (HTTPS supported, JSON output)
+
+            var minDelay = 3000; // 4 seconds minimum delay
+            var startTime = Date.now();
+
+            function proceedWithRedirect(folder) {
+                var elapsed = Date.now() - startTime;
+                var remaining = minDelay - elapsed;
+                
+                if (remaining > 0) {
+                    setTimeout(function() {
+                        doRedirect(folder);
+                    }, remaining);
+                } else {
+                    doRedirect(folder);
+                }
+            }
+
+            fetch('https://ipapi.co/json/')
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    if (data && data.country_code) {
+                        var code = data.country_code.toUpperCase();
+                        if (countryMap.hasOwnProperty(code)) {
+                            redirectFolder = countryMap[code];
+                        }
+                    }
+                    proceedWithRedirect(redirectFolder);
+                })
+                .catch(function(error) {
+                    console.error('GeoIP Error:', error);
+                    // Fallback to default (english) on error
+                    proceedWithRedirect(redirectFolder);
+                });
+        })();
+    </script>
+</body>
+</html>
